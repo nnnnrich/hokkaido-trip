@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hokkaido Trip Map</title>
+<meta name="claude:search" content="日系動畫、RPG 遊戲風格的二世谷滑雪地圖，依真實街道、纜車線、雪道、建築與海拔繪製。可以拖曳縮放，點地點會出現任務卡片，顯示住宿、雪場入口、餐廳、便利商店與雪具租借的說明和距離。雪白山景配森林與村落的插畫地圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2ff,#0f1433);--ink:light-dark(#1d2350,#eef1ff);--soft:light-dark(#5a628f,#aab2e0);
+--card:light-dark(#ffffff,#1b2250);--line:light-dark(#cdd5f5,#2f3a78);
+--hotel:#ff3d6e;--lift:#3b6cff;--food:#ff8a1f;--shop:#13a89e;--rent:#8a4dff;--town:#6b7393;
+--halo:light-dark(#ffffff,#141a40);--lab:light-dark(#232a5c,#f4f6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:linear-gradient(160deg,#2b3a9c,#5b4fc9 55%,#ff6f91);color:#fff}
+header.band{padding-block:6px}
+header .wrap{display:flex;align-items:center;gap:8px 16px}
+header .t{flex:1;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.lang{font:700 14px "Noto Sans TC",sans-serif;min-height:36px;min-width:56px;border-radius:12px;border:2.5px solid #1d2350;background:#fff;color:#1d2350;box-shadow:0 3px 0 #1d2350;cursor:pointer}
+.lang:active{transform:translateY(2px);box-shadow:0 1px 0 #1d2350}
+h1{font:700 clamp(18px,2.4vw,22px)/1.2 "LXGW WenKai TC","Noto Sans TC",sans-serif;margin:0;text-shadow:0 2px 0 #0003}
+header p{margin:0;color:#eef0ff;font-size:13px;line-height:1.4}
+@media(max-width:700px){header p{display:none}}
+.stage{position:relative;margin-top:-6px}
+.mapbox{position:relative;height:min(80vh,760px);min-height:440px;background:var(--bg);border-block:3px solid #1d2350;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#map{width:100%;height:100%;display:block;cursor:grab}
+#map.drag{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:700 18px "LXGW WenKai TC",sans-serif;color:var(--soft)}
+.ctl{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+.ctl button,.chips button{font:700 15px "Noto Sans TC",sans-serif;min-height:44px;min-width:44px;border-radius:14px;border:2.5px solid #1d2350;background:#fff;color:#1d2350;box-shadow:0 3px 0 #1d2350;cursor:pointer;padding:0 12px}
+.ctl button:active,.chips button:active{transform:translateY(2px);box-shadow:0 1px 0 #1d2350}
+button:focus-visible,a:focus-visible{outline:3px solid #ffcf3d;outline-offset:2px}
+.chips{position:absolute;left:12px;top:12px;right:76px;display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:14px;min-height:40px;border-radius:20px;padding:0 12px}
+.chips button[aria-pressed=false]{opacity:.45;box-shadow:none}
+.chips i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:2px solid #1d2350}
+.scale{position:absolute;left:14px;bottom:14px;font:700 13px "Noto Sans TC",sans-serif;color:#1d2350;background:#fffd;border:2px solid #1d2350;border-radius:10px;padding:4px 10px}
+.scale b{display:block;height:6px;background:repeating-linear-gradient(90deg,#1d2350 0 50%,#fff 50% 100%);border:1.5px solid #1d2350;margin-top:3px}
+#card{position:absolute;left:12px;right:12px;bottom:60px;max-width:420px;background:#fffef8;color:#1d2350;border:3px solid #1d2350;border-radius:16px;box-shadow:0 5px 0 #1d2350;padding:14px 16px 12px;display:none}
+#card.on{display:block}
+.ctl .ls{display:none}
+@media(max-width:700px){
+.mapbox{height:calc(100svh - 96px);min-height:380px;border-width:2px 0}
+.chips{left:0;right:0;top:8px;flex-wrap:nowrap;overflow-x:auto;padding:0 64px 6px 10px;scrollbar-width:none;touch-action:pan-x}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font-size:13px;min-height:38px;padding:0 10px}
+.ctl{right:10px;top:58px;gap:6px}
+.ctl button{min-height:42px;min-width:42px;font-size:15px;padding:0 8px;border-radius:12px}
+.ctl .ls{display:block}
+.scale{left:10px;bottom:10px;font-size:12px;padding:3px 8px}
+#card{left:8px;right:8px;bottom:8px;max-width:none;max-height:48%;overflow:auto;border-radius:18px;padding:14px 14px 12px}
+#card h3{font-size:19px}
+#card p{font-size:15px}
+#card a{display:block;text-align:center;background:#3b6cff;color:#fff;border-radius:12px;padding:10px;margin-top:10px;text-decoration:none}
+.poi.food:not(.sel) .pin,.poi.rent:not(.sel) .pin{transform:scale(.72)}
+.band{padding-inline:14px}
+h2{font-size:24px}
+.big{font-size:24px}
+}
+#card h3{font:700 21px/1.2 "LXGW WenKai TC","Noto Sans TC",sans-serif;margin:0 40px 4px 0}
+#card .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:8px;padding:1px 8px;margin-right:6px}
+#card .m{font-size:13px;color:#5a628f;margin:2px 0 6px}
+#card p{margin:0;font-size:15px}
+#card a{display:inline-block;margin-top:8px;font-weight:700;color:#3b6cff;min-height:28px}
+#card .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;border:2px solid #1d2350;background:#fff;font-size:18px;line-height:1;cursor:pointer;color:#1d2350}
+@media(min-width:900px){#card{left:auto;right:76px;top:70px;bottom:auto}}
+h2{font:700 clamp(26px,3.4vw,36px)/1.1 "LXGW WenKai TC","Noto Sans TC",sans-serif;margin:0 0 14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.box h3 i{width:14px;height:14px;border-radius:50%}
+.box ul{list-style:none;margin:0;padding:0}
+.box li button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px 0;border-top:1px dashed var(--line);font-size:15px;min-height:28px}
+.box li button:focus-visible{outline:3px solid #ffcf3d}
+.box li span{color:var(--soft);font-size:13px;white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.tip{background:var(--card);border-radius:16px;padding:16px;border:2px solid var(--line)}
+.tip h3{margin:0 0 4px;font-size:17px}.tip p{margin:0;font-size:15px}
+.big{font:700 30px/1.1 "LXGW WenKai TC",sans-serif;color:var(--hotel);margin:2px 0 6px}
+footer{font-size:13px;color:var(--soft)}footer a{color:inherit}
+svg text{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700}
+.poi{cursor:pointer}
+.poi .lbl{display:none}
+.poi.show .lbl,.poi.sel .lbl,.near .poi.food .lbl,.near .poi.rent .lbl{display:inline}
+.poi.off{display:none}
+.far .poi.food .pin,.far .poi.rent .pin{transform:scale(.6)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="t"><h1 data-t="h1">Hokkaido Trip Map</h1>
+<p data-t="intro">拖曳移動、滾輪或兩指縮放，點地點看任務卡片。紅色★是飯店。</p></div>
+<button class="lang" id="lang" aria-label="Switch to English">EN</button>
+</div></header>
+
+<div class="stage">
+<div class="mapbox" id="box">
+<svg id="map" role="img" aria-label="二世谷插畫地圖"></svg>
+<div id="load">地圖資料載入中…</div>
+<div class="chips" id="chips"></div>
+<div class="ctl">
+<button id="zin" aria-label="放大">＋</button>
+<button id="zout" aria-label="縮小">－</button>
+<button id="home" aria-label="回到飯店">★</button>
+<button id="all" aria-label="看全區">全</button>
+<button id="ls" class="ls" aria-label="地點清單">☰</button>
+</div>
+<div class="scale" id="scale">0 m<b></b></div>
+<div id="card" role="dialog" aria-live="polite"><button class="x" id="cx" aria-label="關閉">×</button><div id="cb"></div></div>
+</div>
+</div>
+
+<section class="band"><div class="wrap">
+<h2 data-t="h2a">地點一覽</h2>
+<div class="cols" id="cols"></div>
+<p data-t="fm" style="font-size:14px;color:var(--soft);margin:14px 0 0">比羅夫一帶沒有全家（FamilyMart），便利商店以 Seicomart 和 Lawson 最近，全家要到倶知安市區。</p>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2 data-t="h2b">攻略重點</h2>
+<div class="tips" data-t="tips">
+<div class="tip"><h3>纜車票</h3><div class="big">¥13,500</div><p>全山聯票成人一日券（旺季到 2/28，3 月起約 ¥12,600）。四個雪場在山上互通。</p></div>
+<div class="tip"><h3>從飯店出發</h3><div class="big">約 700 m</div><p>往上坡走到 Ace Family 纜車，或坐飯店接駁車到 Hirafu Welcome Center（約 10 分鐘）。</p></div>
+<div class="tip"><h3>吃飯</h3><div class="big">要訂位</div><p>比羅夫的人氣餐廳旺季常客滿，KAMIMURA、Bang-Bang、蟹料理最好提早訂。</p></div>
+<div class="tip"><h3>採買</h3><div class="big">約 5 km</div><p>倶知安市區的 MaxValu 超市比村裡便宜很多，開車約 10 分鐘。</p></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap" data-t="foot">
+地圖資料 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者；海拔資料來自 <a href="https://open-meteo.com/">Open-Meteo</a>。畫面為插畫風格，樹木是依海拔與空地示意分布。票價與營業資訊以 2026-27 雪季公開資料為準，出發前請再確認。
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const W0=140.645,S1=42.900,K=Math.cos(42.869*Math.PI/180)*111320,L=110574;
+const pr=(lat,lon)=>[(lon-W0)*K,(S1-lat)*L];
+const CAT={hotel:['住宿','var(--hotel)','#ff3d6e'],lift:['雪場入口','var(--lift)','#3b6cff'],food:['餐廳','var(--food)','#ff8a1f'],shop:['便利商店','var(--shop)','#13a89e'],rent:['雪具租借','var(--rent)','#8a4dff']};
+const T={zh:{},en:{
+h1:'Hokkaido Trip Map',
+intro:'Drag to move, scroll or pinch to zoom, tap a place for its quest card. Red ★ is the hotel.',
+h2a:'All places',
+fm:'There is no FamilyMart around Hirafu. Seicomart and Lawson are the nearest convenience stores; for FamilyMart, go to central Kutchan.',
+h2b:'Tips',
+tips:'<div class="tip"><h3>Lift pass</h3><div class="big">¥13,500</div><p>Niseko United All-Mountain adult 1-day pass (peak until 2/28; about ¥12,600 from March). All four resorts connect on the mountain.</p></div><div class="tip"><h3>From the hotel</h3><div class="big">≈ 700 m</div><p>Walk uphill to the Ace Family lift, or take the hotel shuttle to the Hirafu Welcome Center (about 10 min).</p></div><div class="tip"><h3>Dining</h3><div class="big">Book ahead</div><p>Popular Hirafu restaurants fill up in peak season. Reserve KAMIMURA, Bang-Bang and crab dinners early.</p></div><div class="tip"><h3>Groceries</h3><div class="big">≈ 5 km</div><p>MaxValu supermarket in central Kutchan is much cheaper than the village, about 10 min by car.</p></div>',
+foot:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; elevation from <a href="https://open-meteo.com/">Open-Meteo</a>. Illustrated style; trees are placed by elevation and open ground, not surveyed. Prices and hours are from public 2026-27 season info, please check before you go.'}};
+const UI={zh:{cat:{hotel:'住宿',lift:'雪場入口',food:'餐廳',shop:'便利商店',rent:'雪具租借'},dist:'離飯店直線 ',walk:' · 走路約 ',min:' 分',car:' · 建議坐車',nav:'Google 地圖導航 ↗',peak:'ニセコアンヌプリ 1308 m',k1:'往倶知安市區 →',k2:'MaxValu・JR 站 約 5 km',gon:' 纜車',fam:'Ace Family 吊椅',load:'地圖資料載入中… ',btn:'EN',aria:'Switch to English'},
+en:{cat:{hotel:'Hotel',lift:'Ski entrance',food:'Restaurant',shop:'Convenience store',rent:'Ski rental'},dist:'From hotel ',walk:' · walk about ',min:' min',car:' · take a car',nav:'Open in Google Maps ↗',peak:'Mt. Niseko Annupuri 1308 m',k1:'To Kutchan town →',k2:'MaxValu · JR station ≈ 5 km',gon:' Gondola',fam:'Ace Family Quad',load:'Loading map data… ',btn:'中文',aria:'切換成中文'}};
+const EN=[
+['Always Niseko','Your hotel, in Kabayama. The Ace Family lift is about 700 m uphill; a shuttle runs to the Welcome Center.'],
+['Hirafu Welcome Center','Main entrance to Grand Hirafu: tickets, lockers and rentals. Ride the Ace Gondola up. Shuttles stop here.'],
+['Ace Family lift','Closest entrance to the hotel, beginner area with a ticket office nearby. Good for a first-day warm-up.'],
+['King Gondola base','North entrance of Hirafu. The King Gondola goes straight to mid-mountain; head this way for Hanazono.'],
+['HANAZONO 308','Hanazono base with the Symphony Gondola and a café. Wide runs, fewer people.'],
+['Niseko Village base','Niseko Village resort next to the Hilton. Take the Niseko Gondola up.'],
+['Annupuri base','Annupuri resort on the southwest side of the mountain. Gentle runs and the fewest crowds.'],
+['KAMIMURA','Renowned French restaurant that has held a Michelin star. Worth one special night; reservation essential.'],
+['Bang-Bang','Long-running Hirafu yakitori and izakaya, very popular.'],
+['Abucha 2','Japanese home cooking, rice bowls and ramen at friendly prices.'],
+['Niseko Ramen','A bowl of ramen after skiing.'],
+['Ezo Seafood','Oysters and Hokkaido seafood.'],
+['Crab Dining Kanon','Hokkaido crab dishes.'],
+['Fuyutsuki Tempura','Freshly fried tempura.'],
+['Niseko Pizza','Wood-fired pizza; take-away when it is busy.'],
+['Tsubara Tsubara soup curry','Popular Sapporo soup curry, in Yamada.'],
+['Graubünden café','Long-standing cake café in Yamada, also known for sandwiches.'],
+['Boyoso','Mountain lodge restaurant beside the runs; ski in for lunch.'],
+['Gemtem Cafe','Small café near the hotel, nice for a morning walk.'],
+['Ichimura soba','Handmade soba on the road to Kutchan.'],
+['Haidilao Hot Pot','Hot pot chain, next to 7-Eleven.'],
+['Seicomart','Hokkaido convenience store with freshly made HOT CHEF food. Nearest store to the hotel.'],
+['Lawson','Lawson on the east side of Hirafu village.'],
+['7-Eleven','Toward Kutchan; easier by car.'],
+['Sapporo Drug Store','Drugstore: medicine, snacks, drinks.'],
+['Rhythm Base Niseko','Rhythm flagship store with lots of gear. Peak hours 8:00–21:00; book online.'],
+['Niseko Sports','Large shop on Hirafu-zaka.'],
+['Niseko Base Snowsports','Next to the Ace Family lift, the closest walk from the hotel.'],
+['Harros Ski Rental','Near the Welcome Center.'],
+['Good Sports','Rental shop on the way to Kutchan.']];
+const GQ=['Always Niseko','Hirafu Welcome Center Niseko','Ace Family Quad Lift Grand Hirafu','King Gondola Grand Hirafu Niseko','HANAZONO 308 Niseko','Niseko Village Ski Resort','Niseko Annupuri International Ski Area',
+'KAMIMURA Niseko','Bang Bang Niseko Hirafu','Abucha 2 Niseko','Niseko Ramen Hirafu','Ezo Seafoods Niseko','Crab Dining Kanon Niseko','Fuyutsuki Tempura Niseko','Niseko Pizza Hirafu','Tsubara Tsubara Niseko','Graubunden Niseko','Boyoso Niseko Hirafu','Gemtem Cafe Niseko','Teuchi Soba Ichimura Kutchan','Haidilao Hot Pot Niseko',
+'Seicomart Niseko Hirafu','Lawson Niseko Hirafu','7-Eleven Kutchan Kabayama','Sapporo Drug Store Niseko Hirafu','Rhythm Base Niseko','Niseko Sports Hirafu Zaka','Niseko Base Snowsports','Harros Ski Rental Niseko','Good Sports Niseko'];
+const AEN=['Hirafu Village','Kabayama','Yamada','Grand Hirafu','HANAZONO','Niseko Village','Annupuri'];
+let lang='zh';try{if(localStorage.getItem('nsk-lang')==='en')lang='en'}catch(_){}
+for(const e of document.querySelectorAll('[data-t]'))T.zh[e.dataset.t]=e.innerHTML;
+const U=()=>UI[lang],NM=i=>lang==='en'?EN[i][0]:POI[i][1],DS=i=>lang==='en'?EN[i][1]:POI[i][4];
+const POI=[
+['hotel','Always Niseko',42.8525,140.7029,'你們的飯店，在樺山區。往上坡約 700 m 就是 Ace Family 纜車，也有接駁車到 Welcome Center。'],
+['lift','Hirafu Welcome Center',42.8626,140.6987,'Grand Hirafu 主入口：售票、置物櫃、租借都在這裡，坐 Ace 纜車上山。接駁車停這裡。'],
+['lift','Ace Family 纜車口',42.8583,140.7020,'離飯店最近的入口，初級區，附近有售票處。適合第一天暖身。'],
+['lift','King 纜車口',0,0,'Hirafu 北側入口，坐 King 纜車直上中段，往 Hanazono 方向也從這裡出發。','King Gondola'],
+['lift','HANAZONO 308',42.8932,140.6999,'Hanazono 雪場基地，有 Symphony 纜車和咖啡廳。雪道寬、人比較少。'],
+['lift','Niseko Village 入口',42.8448,140.6731,'Niseko Village 雪場，Hilton 旁。Niseko 纜車上山。'],
+['lift','Annupuri 入口',0,0,'Annupuri 雪場，在山的西南面，緩坡多、人最少。','Niseko Annupuri Gondola'],
+['food','KAMIMURA',42.8601,140.7058,'法式料理名店，曾獲米其林星級。適合安排一晚好好吃，一定要訂位。'],
+['food','Bang-Bang',42.85993,140.70169,'比羅夫老牌炭烤串燒和居酒屋，很受歡迎。'],
+['food','Abucha 2',42.85925,140.70353,'日式家常料理、蓋飯和拉麵，價格親民。'],
+['food','Niseko Ramen',42.86266,140.70872,'滑完雪來一碗拉麵。'],
+['food','Ezo Seafood',42.85875,140.70608,'生蠔和北海道海鮮。'],
+['food','Crab Dining Kanon',42.8599,140.70698,'北海道螃蟹料理。'],
+['food','冬月 天婦羅',42.85902,140.70638,'Fuyutsuki，現炸天婦羅。'],
+['food','Niseko Pizza',42.85825,140.70456,'窯烤披薩，人多時可以外帶。'],
+['food','つばらつばら 湯咖哩',42.86419,140.7127,'札幌人氣湯咖哩，在山田區。'],
+['food','Graubünden 咖啡',42.86421,140.7132,'山田區的蛋糕咖啡老店，三明治也有名。'],
+['food','望羊莊 Boyoso',42.86792,140.69324,'雪道旁的山屋餐廳，可以直接滑過去吃午餐。'],
+['food','Gemtem Cafe',42.85181,140.70373,'飯店附近的小咖啡店，早上散步可以去。'],
+['food','手打蕎麥 いちむら',42.86344,140.72421,'手打蕎麥麵，在往倶知安的路上。'],
+['food','海底撈火鍋',42.86403,140.72386,'台灣人熟悉的口味，在 7-Eleven 旁。'],
+['shop','Seicomart',42.85901,140.70475,'北海道在地便利商店，有現做熱食 HOT CHEF。離飯店最近的超商。'],
+['shop','Lawson',42.86077,140.70746,'比羅夫村東側的 Lawson。'],
+['shop','7-Eleven',42.86402,140.72375,'往倶知安方向，開車比較方便。'],
+['shop','Sapporo Drug Store',42.85996,140.70258,'藥妝店：藥品、零食、飲料。'],
+['rent','Rhythm Base Niseko',42.86193,140.70212,'Rhythm 旗艦店，雪具很多。旺季 8:00–21:00，建議網路預約。'],
+['rent','Niseko Sports',42.8595,140.7036,'比羅夫坂上的大店。'],
+['rent','Niseko Base Snowsports',42.8584,140.7031,'Ace Family 纜車旁，從飯店走過去最近。'],
+['rent','Harros Ski Rental',42.86293,140.70292,'Welcome Center 附近。'],
+['rent','Good Sports',42.86304,140.72241,'往倶知安方向的租借店。']
+];
+const AREAS=[
+['比羅夫村 Hirafu 鬧區',42.8572,140.7128,'v'],['樺山 Kabayama',42.8498,140.7085,'q'],['山田 Yamada',42.8665,140.7145,'q'],
+['Grand Hirafu 雪場',42.8700,140.6845,'s'],['HANAZONO',42.8865,140.6830,'s'],['Niseko Village',42.8520,140.6700,'s'],['Annupuri',42.8565,140.6500,'s']
+];
+const svg=document.getElementById('map'),box=document.getElementById('box'),NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+const H=pr(POI[0][2],POI[0][3]);
+let G,vb,sel=-1,on=new Set(Object.keys(CAT)),terrainURL='';
+
+function loadData(){
+  const ld=document.getElementById('load');
+  return fetch('data.json').then(async r=>{
+    const rd=r.body.getReader();let got=0,ch=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;ld.textContent=U().load+Math.round(got/1024)+' KB'}
+    const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}
+    return JSON.parse(new TextDecoder().decode(b));
+  });
+}
+function elev(x,y){const d=G.dem;const gx=x/G.w*(d.nx-1),gy=(d.ny-1)-y/G.h*(d.ny-1);
+  const i=Math.max(0,Math.min(d.nx-2,Math.floor(gx))),j=Math.max(0,Math.min(d.ny-2,Math.floor(gy))),fx=Math.min(1,Math.max(0,gx-i)),fy=Math.min(1,Math.max(0,gy-j));
+  const z=(a,b)=>d.z[b*d.nx+a];return (z(i,j)*(1-fx)+z(i+1,j)*fx)*(1-fy)+(z(i,j+1)*(1-fx)+z(i+1,j+1)*fx)*fy}
+
+function terrain(){
+  const M=2.5,cw=Math.ceil(G.w/M),chh=Math.ceil(G.h/M),dk=isDark();
+  const c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');
+  const d=G.dem,nx=d.nx,ny=d.ny,cx=G.w/(nx-1),cy=G.h/(ny-1);
+  // shade per grid node (north up: row j increases northward)
+  const sh=new Float32Array(nx*ny),az=315*Math.PI/180,al=42*Math.PI/180;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const z=(a,b)=>d.z[Math.max(0,Math.min(ny-1,b))*nx+Math.max(0,Math.min(nx-1,a))];
+    const dzdx=(z(i+1,j)-z(i-1,j))/(2*cx)*1.6,dzdn=(z(i,j+1)-z(i,j-1))/(2*cy)*1.6;
+    const n=Math.hypot(dzdx,dzdn,1),lx=Math.sin(az)*Math.cos(al),ln=Math.cos(az)*Math.cos(al),lz=Math.sin(al);
+    sh[j*nx+i]=Math.max(0,(-dzdx*lx-dzdn*ln+lz)/n);
+  }
+  const img=x.createImageData(cw,chh),p=img.data;
+  const ramp=dk?[[150,[38,52,104]],[500,[52,68,130]],[900,[70,88,160]],[1300,[96,116,190]]]:[[150,[236,240,255]],[500,[244,246,255]],[900,[252,252,255]],[1300,[255,255,255]]];
+  const shd=dk?[14,18,52]:[132,146,214],hi=dk?[120,140,220]:[255,246,232];
+  for(let py=0;py<chh;py++){const y=py*M;const gy=(ny-1)-y/G.h*(ny-1);const j=Math.max(0,Math.min(ny-2,Math.floor(gy))),fy=Math.min(1,Math.max(0,gy-j));
+    for(let px=0;px<cw;px++){const gx=px*M/G.w*(nx-1);const i=Math.min(nx-2,Math.floor(gx)),fx=gx-i;
+      const b=(a)=>(a[j*nx+i]*(1-fx)+a[j*nx+i+1]*fx)*(1-fy)+(a[(j+1)*nx+i]*(1-fx)+a[(j+1)*nx+i+1]*fx)*fy;
+      const z=b(d.z),s=b(sh);
+      let k=0;while(k<ramp.length-2&&z>ramp[k+1][0])k++;
+      const t=Math.max(0,Math.min(1,(z-ramp[k][0])/(ramp[k+1][0]-ramp[k][0])));
+      let r=ramp[k][1][0]+(ramp[k+1][1][0]-ramp[k][1][0])*t,g=ramp[k][1][1]+(ramp[k+1][1][1]-ramp[k][1][1])*t,bl=ramp[k][1][2]+(ramp[k+1][1][2]-ramp[k][1][2])*t;
+      const q=Math.round(s*5)/5; // toon-shaded steps
+      if(q<.7){const m=(.7-q)*0.95;r+=(shd[0]-r)*m;g+=(shd[1]-g)*m;bl+=(shd[2]-bl)*m}
+      else if(q>.85){const m=(q-.85)*1.6;r+=(hi[0]-r)*m;g+=(hi[1]-g)*m;bl+=(hi[2]-bl)*m}
+      const o=(py*cw+px)*4;p[o]=r;p[o+1]=g;p[o+2]=bl;p[o+3]=255}}
+  x.putImageData(img,0,0);
+  // contours
+  const vals=[];for(let j=ny-1;j>=0;j--)for(let i=0;i<nx;i++)vals.push(d.z[j*nx+i]);
+  const cs=d3.contours().size([nx,ny]).thresholds(d3.range(200,1400,50))(vals);
+  const tr=d3.geoTransform({point(a,b){this.stream.point((a-.5)*cx/M,(b-.5)*cy/M)}});
+  const path=d3.geoPath(tr,x);
+  cs.forEach(cn=>{x.beginPath();path(cn);x.strokeStyle=dk?'rgba(160,180,255,'+(cn.value%250?.12:.3)+')':'rgba(90,100,170,'+(cn.value%250?.10:.26)+')';x.lineWidth=cn.value%250?1:1.8;x.stroke()});
+  // mask of cleared ground
+  const mk=document.createElement('canvas');mk.width=cw;mk.height=chh;const m=mk.getContext('2d');
+  m.lineCap='round';m.lineJoin='round';m.strokeStyle='#000';m.fillStyle='#000';
+  const line=(pts,w)=>{m.lineWidth=w/M;m.beginPath();pts.forEach((q,n)=>n?m.lineTo(q[0]/M,q[1]/M):m.moveTo(q[0]/M,q[1]/M));m.stroke()};
+  G.roads.forEach(r=>line(r.p,[34,26,20,14][r.c]));
+  G.pistes.forEach(r=>{if(r.a){m.beginPath();r.p.forEach((q,n)=>n?m.lineTo(q[0]/M,q[1]/M):m.moveTo(q[0]/M,q[1]/M));m.fill()}else line(r.p,55)});
+  G.lifts.forEach(r=>line(r.p,24));
+  G.bld.forEach(b=>{m.beginPath();b.forEach((q,n)=>n?m.lineTo(q[0]/M,q[1]/M):m.moveTo(q[0]/M,q[1]/M));m.closePath();m.fill();m.lineWidth=18/M;m.stroke()});
+  const md=m.getImageData(0,0,cw,chh).data;
+  // trees
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const trees=[];
+  for(let ty=10;ty<G.h;ty+=34)for(let tx=10;tx<G.w;tx+=34){
+    const X=tx+(rnd()-.5)*30,Y=ty+(rnd()-.5)*30;const z=elev(X,Y);
+    if(z>980+rnd()*120)continue;if(rnd()<.18)continue;
+    const a=md[(Math.floor(Y/M)*cw+Math.floor(X/M))*4+3];if(a>0)continue;
+    trees.push([X/M,Y/M,(9+rnd()*7)/M*(z>800?.8:1)]);
+  }
+  trees.sort((a,b)=>a[1]-b[1]);
+  const tc=dk?['#123a44','#1d5560','#9fb4ff']:['#1f5b5a','#2f7a73','#ffffff'];
+  trees.forEach(([X,Y,s])=>{
+    x.fillStyle=dk?'rgba(5,8,30,.35)':'rgba(90,100,170,.22)';x.beginPath();x.ellipse(X+s*.35,Y+s*.1,s*.55,s*.2,0,0,7);x.fill();
+    x.fillStyle=tc[0];x.beginPath();x.moveTo(X,Y-s*1.6);x.lineTo(X+s*.55,Y);x.lineTo(X-s*.55,Y);x.fill();
+    x.fillStyle=tc[1];x.beginPath();x.moveTo(X,Y-s*1.6);x.lineTo(X-s*.55,Y);x.lineTo(X-s*.05,Y);x.fill();
+    x.fillStyle=tc[2];x.beginPath();x.moveTo(X,Y-s*1.6);x.lineTo(X+s*.22,Y-s*1.0);x.lineTo(X-s*.25,Y-s*.95);x.fill();
+  });
+  return new Promise(res=>c.toBlob(b=>{if(terrainURL)URL.revokeObjectURL(terrainURL);terrainURL=URL.createObjectURL(b);res(terrainURL)},'image/png'));
+}
+
+const pts=a=>a.map(q=>q[0]+','+q[1]).join(' ');
+function lowEnd(l){const a=l.p[0],b=l.p[l.p.length-1];return elev(a[0],a[1])<elev(b[0],b[1])?a:b}
+function build(url){
+  const dk=isDark();
+  const col=dk?{road:'#8d9be0',roadC:'#2a356f',main:'#ffd86b',mainC:'#5a4a2a',b:['#ff9e9e','#8fd3ff','#ffd27a','#b9a6ff'],bw:'#ffe58a',bs:'#0a0f2a',pist:'#c9d6ff',lift:'#e8ecff',water:'#5fa8ff'}
+              :{road:'#fffaf0',roadC:'#c7a77d',main:'#ffe9a8',mainC:'#c08a3e',b:['#ff7b7b','#5ab4f0','#ffb547','#9b84f0'],bw:'#fff6d8',bs:'#5b5f9a',pist:'#ffffff',lift:'#2b2e57',water:'#7cc4ff'};
+  const dc={easy:'#2fbf71',novice:'#2fbf71',intermediate:'#ff4d4d',advanced:'#1d2350',expert:'#1d2350',freeride:'#ff9f1c'};
+  let s=`<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="0" flood-color="#1d2350" flood-opacity=".9"/></filter></defs>`;
+  s+=`<image href="${url}" x="0" y="0" width="${G.w}" height="${G.h}" preserveAspectRatio="none"/>`;
+  s+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+  G.water.forEach(w=>s+=`<polyline points="${pts(w.p)}" stroke="${col.water}" stroke-width="${w.c?2:4}" vector-effect="non-scaling-stroke" opacity=".8"/>`);
+  // pistes
+  G.pistes.filter(p=>p.a).forEach(p=>s+=`<polygon points="${pts(p.p)}" fill="${col.pist}" fill-opacity="${dk?.18:.75}" stroke="none"/>`);
+  G.pistes.filter(p=>!p.a).forEach(p=>s+=`<polyline points="${pts(p.p)}" stroke="${col.pist}" stroke-opacity="${dk?.22:.85}" stroke-width="46"/>`);
+  G.pistes.filter(p=>!p.a).forEach(p=>s+=`<polyline class="pl" points="${pts(p.p)}" stroke="${dc[p.d]||'#8a90b8'}" stroke-width="2" stroke-dasharray="1 7" vector-effect="non-scaling-stroke" opacity=".85"/>`);
+  // roads
+  [3,2,1,0].forEach(c=>G.roads.filter(r=>r.c===c).forEach(r=>s+=`<polyline class="rc c${c}" points="${pts(r.p)}" stroke="${c<2?col.mainC:col.roadC}"/>`));
+  [3,2,1,0].forEach(c=>G.roads.filter(r=>r.c===c).forEach(r=>s+=`<polyline class="rf c${c}" points="${pts(r.p)}" stroke="${c<2?col.main:col.road}"/>`));
+  s+=`</g>`;
+  // buildings: shadow, wall, roof
+  s+=`<g>`;
+  G.bld.forEach((b,i)=>{const h=4+((i*37)%5);
+    s+=`<polygon points="${b.map(q=>(q[0]+h*.6)+','+(q[1]+h*.6)).join(' ')}" fill="${col.bs}" opacity="${dk?.6:.35}"/>`;
+    s+=`<polygon points="${pts(b)}" fill="${dk&&i%3?col.bw:col.b[i%4]}" stroke="${dk?'#0a0f2a':'#2b2e57'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;});
+  s+=`</g>`;
+  // lifts
+  s+=`<g fill="none" stroke-linecap="round">`;
+  G.lifts.forEach(l=>{const g=l.t==='gondola'||l.t==='mixed_lift',mc=l.t==='magic_carpet';
+    s+=`<polyline points="${pts(l.p)}" stroke="${col.lift}" stroke-width="${g?3.2:2.2}" vector-effect="non-scaling-stroke"/>`;
+    if(!mc)s+=`<polyline points="${pts(l.p)}" stroke="${g?'#ff3d6e':col.lift}" stroke-width="${g?7:5}" stroke-dasharray="${g?'4 22':'2 16'}" vector-effect="non-scaling-stroke"/>`;});
+  s+=`</g><g id="ll"></g><g id="al"></g><g id="pois"></g><g id="edge"></g>`;
+  svg.innerHTML=s;
+  // lift labels (main lines)
+  const named=['Ace Gondola','King Gondola','Hanazono Symphony Gondola','Niseko Gondola','Niseko Annupuri Gondola','Ace Family Quad #1','Upper Village Gondola'];
+  let ll='';G.lifts.filter(l=>named.includes(l.n)).forEach(l=>{const a=l.p[0],b=l.p[l.p.length-1];
+    ll+=`<g class="sc" data-x="${(a[0]+b[0])/2}" data-y="${(a[1]+b[1])/2}"><text text-anchor="middle" dy="-6" font-size="12" fill="var(--lab)" stroke="var(--halo)" stroke-width="3.5" paint-order="stroke">${esc(l.n.replace(' Gondola',U().gon).replace('Ace Family Quad #1',U().fam))}</text></g>`});
+  document.getElementById('ll').innerHTML=ll;
+  // area labels
+  document.getElementById('al').innerHTML=AREAS.map(([n0,la,lo,t],ai)=>{const n=lang==='en'?AEN[ai]:n0;const [x,y]=pr(la,lo);
+    const fs=t==='q'?14:t==='s'?17:19,w=n.length*fs*.78+26;
+    const bg=t==='v'?'#ff6f91':t==='s'?'#3b6cff':'#ffffffdd',fg=t==='q'?'#1d2350':'#fff';
+    return `<g class="sc" data-x="${x}" data-y="${y}"><rect x="${-w/2}" y="${-fs*.95}" width="${w}" height="${fs*1.8}" rx="${fs*.9}" fill="${bg}" stroke="#1d2350" stroke-width="2.5" filter="url(#sh)"/><text text-anchor="middle" dy="${fs*.36}" font-size="${fs}" fill="${fg}">${esc(n)}</text></g>`}).join('')+
+    (()=>{const [x,y]=pr(42.875,140.65884);return `<g class="sc" data-x="${x}" data-y="${y}"><path d="M-26,14 L0,-22 L26,14Z" fill="#fff" stroke="#1d2350" stroke-width="2.5"/><path d="M-9,-10 L0,-22 L9,-10 L3,-6 L0,-11 L-4,-6Z" fill="#9fb4ff"/><text text-anchor="middle" y="34" font-size="16" fill="var(--lab)" stroke="var(--halo)" stroke-width="4" paint-order="stroke">${U().peak}</text></g>`})();
+  // edge pointer to Kutchan
+  {const [x,y]=pr(42.871,140.7255);document.getElementById('edge').innerHTML=`<g class="sc" data-x="${x}" data-y="${y}"><rect x="-150" y="-22" width="150" height="44" rx="12" fill="#fff" stroke="#1d2350" stroke-width="2.5" filter="url(#sh)"/><text x="-75" y="-3" text-anchor="middle" font-size="13" fill="#1d2350">${U().k1}</text><text x="-75" y="14" text-anchor="middle" font-size="11" fill="#5a628f">${U().k2}</text></g>`}
+  // POIs
+  POI.forEach(p=>{if(!p[2]){const l=G.lifts.find(l=>l.n===p[5]);if(l){p.xy=lowEnd(l)}}else p.xy=pr(p[2],p[3]);p.km=Math.hypot(p.xy[0]-H[0],p.xy[1]-H[1])/1000});
+  const IC={hotel:'<path d="M-7,1 L0,-6 L7,1 V7 H-7Z" fill="#fff"/><path d="M-2,7 V3 H2 V7" fill="#ff3d6e"/>',
+    lift:'<path d="M-9,-7 L9,-3" stroke="#fff" stroke-width="2"/><path d="M0,-5 V-2" stroke="#fff" stroke-width="2"/><rect x="-6" y="-2" width="12" height="9" rx="2.5" fill="#fff"/><rect x="-4" y="0" width="8" height="3" rx="1" fill="#3b6cff"/>',
+    food:'<path d="M-8,0 H8 A8,7 0 0 1 -8,0Z" fill="#fff"/><path d="M-2,-9 L3,-2 M3,-9 L6,-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+    shop:'<path d="M-8,-6 H8 L7,-1 H-7Z" fill="#fff"/><rect x="-6" y="-1" width="12" height="8" fill="#fff"/><rect x="-2" y="2" width="4" height="5" fill="#13a89e"/>',
+    rent:'<path d="M-7,8 L5,-8 M-2,9 L9,-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'};
+  document.getElementById('pois').innerHTML=POI.map((p,i)=>{if(!p.xy)return'';const c=p[0],r=c==='hotel'?17:c==='lift'?15:13;
+    const show=(c==='hotel'||c==='lift'||c==='shop')?' show':'';
+    return `<g class="sc poi ${c}${show}" data-i="${i}" data-x="${p.xy[0]}" data-y="${p.xy[1]}" tabindex="0" role="button" aria-label="${esc(NM(i))}">
+    <g class="pin"><path d="M0,${r+9} L-6,${r-2} L6,${r-2}Z" fill="#1d2350"/><circle r="${r+2.5}" fill="#1d2350"/><circle r="${r}" fill="${CAT[c][2]}" stroke="#fff" stroke-width="2.5"/>${c==='hotel'?'<path d="M0,-9 L2.6,-3.6 L8.5,-2.8 L4.2,1.3 L5.3,7.2 L0,4.4 L-5.3,7.2 L-4.2,1.3 L-8.5,-2.8 L-2.6,-3.6Z" fill="#fff"/>':IC[c]}</g>
+    <text class="lbl" x="${r+8}" dy="5" font-size="${c==='hotel'?17:14}" fill="var(--lab)" stroke="var(--halo)" stroke-width="4" paint-order="stroke">${esc(NM(i))}</text></g>`}).join('');
+  cache();applyFilter();if(vb)update();
+}
+let raf=0,SC=[],RF=[],RC=[];
+function cache(){SC=[...svg.querySelectorAll('.sc')];RF=[0,1,2,3].map(c=>[...svg.querySelectorAll('.rf.c'+c)]);RC=[0,1,2,3].map(c=>[...svg.querySelectorAll('.rc.c'+c)])}
+function update(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function paint(){
+  svg.setAttribute('viewBox',vb.join(' '));
+  const upp=vb[2]/box.clientWidth;
+  for(const g of SC)g.setAttribute('transform',`translate(${g.dataset.x},${g.dataset.y}) scale(${upp})`);
+  const rw=[[16,4],[11,3],[7,1.6],[4,0]];
+  rw.forEach(([m,min],c)=>{const f=Math.max(min,m/upp);for(const e of RF[c])e.setAttribute('stroke-width',f);for(const e of RC[c])e.setAttribute('stroke-width',f>0?f+2.4:0)});
+  svg.classList.toggle('near',upp<2.4);svg.classList.toggle('far',upp>6);
+  // scale bar
+  const target=box.clientWidth*.18*upp,nice=[50,100,200,250,500,1000,2000];const v=nice.find(n=>n>=target)||2000;
+  const sc=document.getElementById('scale');sc.firstChild.nodeValue=v>=1000?(v/1000)+' km':v+' m';sc.querySelector('b').style.width=(v/upp)+'px';
+  const cd=document.getElementById('card');
+}
+function clamp(){const W=G.w,Hh=G.h,ar=box.clientHeight/box.clientWidth;vb[2]=Math.max(300,Math.min(W*1.15,vb[2]));vb[3]=vb[2]*ar;
+  vb[0]=Math.max(-vb[2]*.4,Math.min(W-vb[2]*.6,vb[0]));vb[1]=Math.max(-vb[3]*.4,Math.min(Hh-vb[3]*.6,vb[1]))}
+function view(cx,cy,w){const ar=box.clientHeight/box.clientWidth;vb=[cx-w/2,cy-w*ar/2,w,w*ar];clamp();update()}
+function zoomAt(f,sx,sy){const r=box.getBoundingClientRect();const px=(sx-r.left)/r.width,py=(sy-r.top)/r.height;
+  const mx=vb[0]+vb[2]*px,my=vb[1]+vb[3]*py;const nw=Math.max(300,Math.min(G.w*1.15,vb[2]*f));const nh=nw*vb[3]/vb[2];vb=[mx-nw*px,my-nh*py,nw,nh];clamp();update()}
+// interactions
+const ptrs=new Map();let moved=0,last=null,pinch=0;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add('drag');if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];
+  if(ptrs.size===1){moved+=Math.abs(dx)+Math.abs(dy);const upp=vb[2]/box.clientWidth;vb[0]-=dx*upp;vb[1]-=dy*upp;clamp();ptrs.set(e.pointerId,[e.clientX,e.clientY]);update()}
+  else{ptrs.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoomAt(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2)}pinch=d;moved=99}});
+const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('drag');pinch=0;
+  if(e.type==='pointerup'&&moved<6&&ptrs.size===0){const g=document.elementFromPoint(e.clientX,e.clientY)?.closest('.poi');if(g)pick(+g.dataset.i,false)}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();let d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);d=Math.max(-120,Math.min(120,d));zoomAt(Math.exp(d*(e.ctrlKey?.018:.004)),e.clientX,e.clientY)},{passive:false});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.poi');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i,false)}});
+const ctr=()=>{const r=box.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+document.getElementById('zin').onclick=()=>zoomAt(1/1.6,...ctr());
+document.getElementById('zout').onclick=()=>zoomAt(1.6,...ctr());
+document.getElementById('home').onclick=()=>{view(H[0]+200,H[1]-450,startW())};
+document.getElementById('all').onclick=()=>view(G.w/2,G.h/2,G.w);
+document.getElementById('ls').onclick=()=>document.getElementById('cols').scrollIntoView({behavior:'smooth',block:'start'});
+svg.addEventListener('dblclick',e=>{e.preventDefault();zoomAt(1/2,e.clientX,e.clientY)});
+const startW=()=>box.clientWidth<700?1500:2200;
+document.getElementById('cx').onclick=()=>{sel=-1;document.getElementById('card').classList.remove('on');mark()};
+const fmt=km=>km<1?Math.round(km*100)*10+' m':km.toFixed(1)+' km';
+function mark(){for(const g of svg.querySelectorAll('.poi'))g.classList.toggle('sel',+g.dataset.i===sel)}
+function pick(i,fly){sel=i;const p=POI[i];if(!p.xy)return;const c=CAT[p[0]],u=U();
+  document.getElementById('cb').innerHTML=`<h3>${esc(NM(i))}</h3><div class="m"><span class="tag" style="background:${c[2]}">${u.cat[p[0]]}</span>${p[0]==='hotel'?'':u.dist+fmt(p.km)+(p.km<1.6?u.walk+Math.ceil(p.km*1.3*15)+u.min:u.car)}</div><p>${esc(DS(i))}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(GQ[i])}">${u.nav}</a>`;
+  document.getElementById('card').classList.add('on');mark();
+  if(fly){view(p.xy[0],p.xy[1],Math.min(vb[2],1600));box.scrollIntoView({behavior:'smooth',block:'center'})}}
+// chips + lists
+function chips(){document.getElementById('chips').innerHTML=Object.entries(CAT).filter(([k])=>k!=='hotel').map(([k,[,,h]])=>`<button data-c="${k}" aria-pressed="${on.has(k)}"><i style="background:${h}"></i>${U().cat[k]}</button>`).join('')}chips();
+function applyFilter(){for(const g of svg.querySelectorAll('.poi'))g.classList.toggle('off',!on.has(POI[+g.dataset.i][0]))}
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;on.has(c)?on.delete(c):on.add(c);b.setAttribute('aria-pressed',on.has(c));applyFilter()});
+function lists(){document.getElementById('cols').innerHTML=Object.entries(CAT).filter(([k])=>k!=='hotel').map(([k,[,,h]])=>`<div class="box"><h3><i style="background:${h}"></i>${U().cat[k]}</h3><ul>${POI.map((p,i)=>[p,i]).filter(([p])=>p[0]===k&&p.xy).sort((a,b)=>a[0].km-b[0].km).map(([p,i])=>`<li><button data-i="${i}">${esc(NM(i))}<span>${fmt(p.km)}</span></button></li>`).join('')}</ul></div>`).join('')}
+document.getElementById('cols').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
+function setLang(l,first){lang=l;try{localStorage.setItem('nsk-lang',l)}catch(_){}
+  root.lang=l==='en'?'en':'zh-Hant';const b=document.getElementById('lang');b.textContent=U().btn;b.setAttribute('aria-label',U().aria);
+  for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=T[l][e.dataset.t];
+  document.title='Hokkaido Trip Map';chips();
+  if(!first&&G){const keep=vb;build(terrainURL);vb=keep;clamp();update();lists();if(sel>=0)pick(sel,false)}}
+document.getElementById('lang').onclick=()=>setLang(lang==='en'?'zh':'en');
+setLang(lang,true);
+let busy=false;
+async function draw(){if(busy)return;busy=true;const url=await terrain();const keep=vb;build(url);if(keep){vb=keep;clamp();update()}busy=false}
+const ro=new ResizeObserver(()=>{if(G&&vb){const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2];view(c[0],c[1],vb[2])}});
+loadData().then(async d=>{G=d;document.getElementById('load').textContent='繪製地形中…';
+  await new Promise(r=>setTimeout(r,30));
+  const url=await terrain();build(url);lists();document.getElementById('load').remove();
+  view(H[0]+200,H[1]-450,startW());ro.observe(box);
+  new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}).catch(err=>{document.getElementById('load').textContent='地圖載入失敗，請重新整理。'});
+}
+</script>
+</body>
+</html>

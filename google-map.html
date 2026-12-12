@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北海道二世谷滑雪行</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7fafc,#0b1626);--ink:light-dark(#0e1e33,#e8f0f8);--soft:light-dark(#4a5b70,#9fb1c6);
+--card:light-dark(#fff,#132238);--line:light-dark(#d9e3ee,#24364f);
+--snow:light-dark(#ffffff,#18294100);--sky:light-dark(#dcebf7,#0f2036);
+--hotel:#e0322b;--lift:#1f5fd1;--rent:#0f9a8a;--shop:#e58a00;--town:#6d5bd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:linear-gradient(#173a6b,#0e2747);color:#fff;padding-bottom:28px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
+header p{margin:0;max-width:62ch;color:#cfe0f3}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.facts div{font-size:14px;color:#cfe0f3}.facts b{display:block;font-size:22px;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lift);outline-offset:2px}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--sky);border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.map iframe{display:block;width:100%;height:min(70vh,560px);border:0}
+.note{font-size:13px;color:var(--soft);margin:8px 2px 0}
+#list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px}
+.item.on{border-color:var(--ink);box-shadow:0 4px 14px #0002}
+.num{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.item h3{margin:0;font-size:16px;line-height:1.3}
+.item .meta{font-size:13px;color:var(--soft);margin:2px 0 4px}
+.item p{margin:0;font-size:14px}
+.item a{font-size:14px;color:var(--lift);display:inline-block;margin-top:6px;min-height:24px}
+.rec{display:inline-block;font-size:12px;background:var(--hotel);color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.tip{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
+.tip h3{margin:0 0 6px;font-size:17px}.tip p,.tip li{font-size:15px;margin:0}.tip ul{margin:0;padding-left:1.2em}
+.big{font-size:30px;font-weight:900;line-height:1.1;margin:4px 0}
+footer{font-size:13px;color:var(--soft)}footer a{color:inherit}
+svg text{font-family:"Noto Sans TC",system-ui,sans-serif}
+.pin{cursor:pointer}.pin:focus{outline:none}.pin:focus-visible circle{stroke:var(--lift);stroke-width:4}
+@media (prefers-reduced-motion:no-preference){.pin circle{transition:r .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>北海道二世谷滑雪行</h1>
+<p>飯店在樺山，比比羅夫（Hirafu）村中心再下面一點。最近的纜車大約在上坡 700 公尺處，飯店有接駁車到雪場。下面標出纜車、雪具租借店和便利商店，點地點可以看說明和導航連結。</p>
+<div class="facts">
+<div><b>約 700 m</b>步行到 Ace Family 纜車（上坡）</div>
+<div><b>約 750 m</b>步行到 Seicomart</div>
+<div><b>¥13,500</b>全山聯票一日券（成人旺季）</div>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="map"><iframe title="二世谷周邊 Google 地圖" src="https://www.google.com/maps/d/embed?mid=18NcdSyTHsz5Ot7hqpE_9fSOsm8qKzgk&ehbc=2E312F" loading="lazy" allowfullscreen></iframe></div>
+<p class="note">地圖可以拖曳、縮放。點地圖右上角的方框可以用 Google 地圖 App 開啟並導航。</p>
+<h2 style="margin-top:28px">地點清單</h2>
+<div class="bar" role="toolbar" aria-label="類別"><span id="cats"></span></div>
+<div id="list"></div>
+</div></main>
+
+<section class="band" style="background:var(--sky)"><div class="wrap">
+<h2>重點建議</h2>
+<div class="tips">
+<div class="tip"><h3>纜車票</h3><div class="big">¥13,500</div><p>全山聯票（All Mountain）成人一日券。<b>12/24 到 2/28 是旺季價</b>，3 月起約 ¥12,600。可以玩 Hirafu、Hanazono、Niseko Village、Annupuri 四個雪場，彼此可以滑雪連通。</p></div>
+<div class="tip"><h3>雪具租借</h3><ul><li><b>Rhythm</b>：規模最大，旺季營業 8:00–21:00，前一天晚上先試穿最省時間。</li><li><b>Niseko Sports</b>：Hirafu 坂上的旗艦店最大。</li><li>旺季一定要<b>上網預約</b>，常有線上折扣。</li></ul></div>
+<div class="tip"><h3>買東西</h3><ul><li><b>Seicomart</b>、<b>Lawson</b>：走路可到，Hirafu 村裡最方便。</li><li>大量採買（水、酒、早餐）：開車去<b>倶知安的 MaxValu</b> 超市，約 10 分鐘，價格便宜很多。</li></ul></div>
+<div class="tip"><h3>交通</h3><ul><li>坐飯店接駁車到 Hirafu Welcome Center 約 10 分鐘，班次以飯店公告為準。</li><li>有租車的話，Hirafu 雪場停車位旺季很早就滿，建議坐接駁車上山。</li><li>從新千歲機場開車約 2–2.5 小時。</li></ul></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+資料：地點座標來自 <a href="https://www.openstreetmap.org/">OpenStreetMap</a>。票價和營業時間來自 2026-27 雪季公開資訊，部分還是暫定，出發前請再跟官方或店家確認。整理日期 2026-12-12。
+</div></footer>
+
+<script>
+{
+const C={hotel:['住宿','var(--hotel)'],lift:['纜車','var(--lift)'],rent:['雪具租借','var(--rent)'],shop:['便利商店／超市','var(--shop)'],town:['車站','var(--town)']};
+const P=[
+{c:'hotel',n:'Always Niseko',lat:42.8525,lon:140.7029,d:'你們的飯店。地址：倶知安町樺山 65-15。有接駁車到 Hirafu 雪場。',near:1},
+{c:'lift',n:'Ace Family 纜車',lat:42.8583,lon:140.7020,d:'離飯店最近的纜車，Grand Hirafu 最下面的初級區，適合暖身和初學者。',near:1,r:1},
+{c:'lift',n:'Hirafu Welcome Center',lat:42.8626,lon:140.6987,d:'Grand Hirafu 的主要入口，有售票處、置物櫃和租借店。從這裡坐 Ace 纜車上山。接駁車多半停這裡。',near:1,r:1},
+{c:'lift',n:'King 纜車（Gondola）',lat:42.8665,lon:140.6960,d:'Hirafu 北側的入口，可以直接坐到中上段，往 Hanazono 方向也從這裡出發。',near:1},
+{c:'lift',n:'HANAZONO 308',lat:42.8932,lon:140.6999,d:'Hanazono 雪場的基地，有 Symphony 纜車。雪道比較寬、人比較少，適合家庭和中級。'},
+{c:'lift',n:'Niseko Village',lat:42.8448,lon:140.6731,d:'Niseko Village 雪場（Hilton 旁），有 Niseko 纜車和 Upper Village 纜車。'},
+{c:'lift',n:'Annupuri',lat:42.8530,lon:140.6560,d:'Annupuri 雪場，在山的西南面，有 Annupuri 纜車。雪道緩、人最少。位置是大約位置。'},
+{c:'rent',n:'Rhythm Base Niseko',lat:42.8622,lon:140.7023,d:'Rhythm 旗艦店，雪具很多。旺季營業 8:00–21:00，建議網路預約。',near:1,r:1},
+{c:'rent',n:'Niseko Sports（Hirafu 坂）',lat:42.8595,lon:140.7036,d:'Niseko Sports 在 Hirafu 最大的店，在村中心的坡道上。',near:1,r:1},
+{c:'rent',n:'Niseko Base Snowsports',lat:42.8584,lon:140.7031,d:'在 Ace Family 纜車附近，從飯店走過去最近的租借店之一。',near:1},
+{c:'rent',n:'NBS Uptown',lat:42.8595,lon:140.7027,d:'Hirafu 村中心的雪具租借店。',near:1},
+{c:'rent',n:'Harros Ski Rental',lat:42.8630,lon:140.7030,d:'在 Hirafu 上方，靠近 Welcome Center 一帶。',near:1},
+{c:'rent',n:'Grand Hirafu 官方租借',lat:42.8620,lon:140.6984,d:'雪場自營的租借處，在 Welcome Center 旁，拿了就可以直接上纜車。',near:1},
+{c:'shop',n:'Seicomart（Hirafu）',lat:42.8591,lon:140.7049,d:'北海道在地便利商店，有現做熱食（HOT CHEF）。從飯店走過去最近。',near:1,r:1},
+{c:'shop',n:'Lawson（Hirafu）',lat:42.8609,lon:140.7076,d:'Hirafu 村東側的 Lawson。',near:1},
+{c:'shop',n:'Sapporo Drug Store',lat:42.8600,lon:140.7026,d:'藥妝店，可以買藥品、零食和飲料。',near:1},
+{c:'shop',n:'7-Eleven（往倶知安方向）',lat:42.8640,lon:140.7238,d:'在往倶知安的路上，走路有點遠，開車比較方便。'},
+{c:'shop',n:'MaxValu 超市（倶知安）',lat:42.8890,lon:140.7504,d:'大型超市，水、酒、食材都比村裡便宜很多，適合開車去一次買齊。'},
+{c:'town',n:'倶知安站',lat:42.9018,lon:140.7458,d:'JR 倶知安站，鎮上有餐廳和商店。'}
+];
+const list=document.getElementById('list'),cats=document.getElementById('cats');
+let on=new Set(Object.keys(C));
+const k0=Math.cos(42.86*Math.PI/180);
+const dist=(a,b)=>{const dy=(a.lat-b.lat)*111.2,dx=(a.lon-b.lon)*111.2*k0;return Math.hypot(dx,dy)};
+const fmt=km=>km<1?Math.round(km*100)*10+' m':km.toFixed(1)+' km';
+const H=P[0];P.forEach(p=>p.km=dist(p,H));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+cats.innerHTML=Object.entries(C).filter(([k])=>k!=='hotel').map(([k,[t,col]])=>`<button data-c="${k}" aria-pressed="true" style="margin:4px 4px 4px 0"><span class="dot" style="background:${col}"></span>${t}</button>`).join('');
+function render(){
+  list.innerHTML=P.filter(p=>on.has(p.c)).map(p=>`<div class="item"><span class="num" style="background:${C[p.c][1]}">${p.c==='hotel'?'★':''}</span>
+  <div><h3>${esc(p.n)}${p.r?'<span class="rec">推薦</span>':''}</h3>
+  <div class="meta">${C[p.c][0]}${p.c==='hotel'?'':' · 離飯店直線 '+fmt(p.km)+(p.km<1.6?'，走路約 '+Math.ceil(p.km*1.3*15)+' 分':'，建議坐車')}</div>
+  <p>${esc(p.d)}</p><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google 地圖導航</a></div></div>`).join('');
+}
+cats.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;on.has(c)?on.delete(c):on.add(c);b.setAttribute('aria-pressed',on.has(c));render()});
+render();
+}
+</script>
+</body>
+</html>
